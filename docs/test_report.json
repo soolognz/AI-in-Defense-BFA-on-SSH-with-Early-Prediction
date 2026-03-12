@@ -1,0 +1,142 @@
+{
+  "timestamp": "2026-03-11T20:27:26.818197",
+  "total": 15,
+  "passed": 15,
+  "results": [
+    {
+      "test_id": "TC01",
+      "test_case": "Fast brute-force (10 attempts/10s)",
+      "expected": "Detect within 8 attempts",
+      "actual": "Detected at attempt 3",
+      "passed": true,
+      "duration_ms": 1.25,
+      "priority": "HIGH"
+    },
+    {
+      "test_id": "TC02",
+      "test_case": "Slow brute-force (1 attempt/10s)",
+      "expected": "Detect within 10 attempts",
+      "actual": "Detected=True",
+      "passed": true,
+      "duration_ms": 0.76,
+      "priority": "HIGH"
+    },
+    {
+      "test_id": "TC03",
+      "test_case": "Distributed attack (5 IPs, 3 each)",
+      "expected": "Detect suspicious pattern",
+      "actual": "Alerts generated=True",
+      "passed": true,
+      "duration_ms": 0.91,
+      "priority": "HIGH"
+    },
+    {
+      "test_id": "TC04",
+      "test_case": "Legitimate user fails 1-2 times",
+      "expected": "NO alert triggered",
+      "actual": "No alert=True",
+      "passed": true,
+      "duration_ms": 0.04,
+      "priority": "HIGH"
+    },
+    {
+      "test_id": "TC05",
+      "test_case": "AI detects before Fail2Ban",
+      "expected": "AI detects in <= 5 failures",
+      "actual": "AI detected at attempt 3",
+      "passed": true,
+      "duration_ms": 0.88,
+      "priority": "HIGH"
+    },
+    {
+      "test_id": "TC06",
+      "test_case": "Severity level assignment",
+      "expected": "Multiple severity levels",
+      "actual": "Observed: ['NORMAL', 'CRITICAL', 'MEDIUM', 'HIGH']",
+      "passed": true,
+      "duration_ms": 0.12,
+      "priority": "MEDIUM"
+    },
+    {
+      "test_id": "TC07",
+      "test_case": "Dynamic threshold adapts",
+      "expected": "Threshold increases with high scores",
+      "actual": "Low=0.100, High=1.155",
+      "passed": true,
+      "duration_ms": 0.02,
+      "priority": "MEDIUM"
+    },
+    {
+      "test_id": "TC08",
+      "test_case": "IP behavioral tracking",
+      "expected": "3 failures, 3 users in window",
+      "actual": "Failures=3, Users=3",
+      "passed": true,
+      "duration_ms": 0.01,
+      "priority": "MEDIUM"
+    },
+    {
+      "test_id": "TC09",
+      "test_case": "Multiple username tracking",
+      "expected": "5 unique usernames tracked",
+      "actual": "Tracked: 5",
+      "passed": true,
+      "duration_ms": 0.05,
+      "priority": "MEDIUM"
+    },
+    {
+      "test_id": "TC10",
+      "test_case": "Alert cooldown period",
+      "expected": "At most 1 alert in cooldown",
+      "actual": "Alerts: 0",
+      "passed": true,
+      "duration_ms": 0.08,
+      "priority": "LOW"
+    },
+    {
+      "test_id": "TC11",
+      "test_case": "Parse failed password log",
+      "expected": "Correctly parse IP, username",
+      "actual": "IP=192.168.1.100",
+      "passed": true,
+      "duration_ms": 4.16,
+      "priority": "HIGH"
+    },
+    {
+      "test_id": "TC12",
+      "test_case": "Parse accepted password log",
+      "expected": "Correctly identify success",
+      "actual": "Success=True",
+      "passed": true,
+      "duration_ms": 0.04,
+      "priority": "HIGH"
+    },
+    {
+      "test_id": "TC13",
+      "test_case": "Parse invalid user log",
+      "expected": "Correctly identify invalid user",
+      "actual": "User=ghost",
+      "passed": true,
+      "duration_ms": 0.03,
+      "priority": "MEDIUM"
+    },
+    {
+      "test_id": "TC14",
+      "test_case": "Alert generation for critical",
+      "expected": "Alert created with correct severity",
+      "actual": "Alert=True",
+      "passed": true,
+      "duration_ms": 0.12,
+      "priority": "HIGH"
+    },
+    {
+      "test_id": "TC15",
+      "test_case": "Statistics accuracy",
+      "expected": "5 events, 5 IPs tracked",
+      "actual": "Events=5, IPs=5",
+      "passed": true,
+      "duration_ms": 0.1,
+      "priority": "LOW"
+    }
+  ]
+}

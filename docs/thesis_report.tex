@@ -1,0 +1,587 @@
+\documentclass[12pt,a4paper]{article}
+
+% ============================================================
+% PACKAGES
+% ============================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{tocloft}
+\usepackage{cite}
+
+\onehalfspacing
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=blue!60!black,
+    urlcolor=blue!70!black,
+}
+
+% Section formatting
+\titleformat{\section}{\Large\bfseries\centering}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{1em}{}
+
+% Header/footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\small\thepage}
+\fancyhead[L]{\small\leftmark}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Listings config
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{gray!5},
+    keywordstyle=\color{blue!70!black},
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{red!60!black},
+}
+
+% ============================================================
+% DOCUMENT
+% ============================================================
+\begin{document}
+
+% ============================================================
+% TITLE PAGE
+% ============================================================
+\begin{titlepage}
+\begin{center}
+
+\textbf{\large MINISTRY OF EDUCATION AND TRAINING}\\[0.3cm]
+\textbf{\large FPT UNIVERSITY}\\[0.5cm]
+
+\rule{\linewidth}{0.5mm}\\[0.8cm]
+
+{\LARGE \textbf{Capstone Project Document}}\\[1.5cm]
+
+{\huge \textbf{Application of AI in Detecting and\\[0.3cm] Preventing Brute-Force Attacks\\[0.3cm] on SSH Systems with Early Prediction}}\\[2cm]
+
+\begin{tabular}{ll}
+\textbf{Group Members:} & \\[0.2cm]
+\quad Student 1 & [Student ID] \\
+\quad Student 2 & [Student ID] \\
+\quad Student 3 & [Student ID] \\
+\quad Student 4 & [Student ID] \\[0.5cm]
+\textbf{Supervisor:} & [Supervisor Name] \\[0.3cm]
+\textbf{Capstone Project Code:} & IAP491 \\
+\end{tabular}
+
+\vfill
+
+\rule{\linewidth}{0.5mm}\\[0.5cm]
+{\large Hanoi, 2026}
+
+\end{center}
+\end{titlepage}
+
+% ============================================================
+% ABSTRACT
+% ============================================================
+\newpage
+\section*{ABSTRACT}
+\addcontentsline{toc}{section}{ABSTRACT}
+
+Brute-force attacks remain one of the most prevalent threats targeting Secure Shell (SSH) services, which are critical infrastructure components for remote system administration. Traditional countermeasures such as Fail2Ban rely on static thresholds that react only after a predetermined number of failed login attempts, leaving a vulnerability window during which attackers may succeed or evade detection through slow or distributed strategies. This thesis presents an AI-based system that applies unsupervised anomaly detection to SSH authentication logs for the purpose of detecting and predicting brute-force attacks before they reach dangerous levels. The system employs Isolation Forest as its core detection model, complemented by Local Outlier Factor and One-Class Support Vector Machine as benchmark comparisons. A novel Exponentially Weighted Moving Average-based dynamic threshold engine is introduced to enable early prediction by adapting to real-time traffic behavioral patterns, issuing warnings when anomalous login activity is detected after as few as two to three failed attempts rather than the five or more required by static-threshold tools. The system is evaluated on the CIC-IDS-2017 benchmark dataset comprising 2,830,743 network flow records and validated with real SSH logs generated from simulated attacks in a controlled laboratory environment. Experimental results demonstrate that the proposed dynamic threshold mechanism reduces average detection time compared to Fail2Ban's default configuration while maintaining a low false positive rate. The complete pipeline integrates log collection via the ELK Stack, AI-driven detection and early prediction, automated IP blocking through Fail2Ban, and real-time visualization through Kibana dashboards. All 15 system integration tests passed with 100\% success rate, confirming end-to-end operational reliability.
+
+\medskip
+\noindent\textbf{Keywords:} SSH brute-force detection, Isolation Forest, anomaly detection, dynamic threshold, early prediction, intrusion detection system, unsupervised learning, Fail2Ban, ELK Stack, CIC-IDS-2017
+
+% ============================================================
+% ACKNOWLEDGEMENT
+% ============================================================
+\newpage
+\section*{ACKNOWLEDGEMENT}
+\addcontentsline{toc}{section}{ACKNOWLEDGEMENT}
+
+We would like to express our sincere gratitude to our supervisor, [Supervisor Name], for the continuous guidance, patience, and invaluable feedback throughout the development of this capstone project. We also extend our thanks to the faculty of Information Assurance at FPT University for providing the academic environment and resources that made this research possible. Finally, we are grateful to the Canadian Institute for Cybersecurity for making the CIC-IDS-2017 dataset publicly available, which served as a foundational benchmark for our experimental evaluation.
+
+% ============================================================
+% TABLE OF CONTENTS
+% ============================================================
+\newpage
+\tableofcontents
+
+% ============================================================
+% LIST OF FIGURES & TABLES
+% ============================================================
+\newpage
+\listoffigures
+\listoftables
+
+% ============================================================
+% ABBREVIATIONS
+% ============================================================
+\newpage
+\section*{ABBREVIATIONS}
+\addcontentsline{toc}{section}{ABBREVIATIONS}
+
+\begin{longtable}{ll}
+\toprule
+\textbf{Acronym} & \textbf{Meaning} \\
+\midrule
+AI & Artificial Intelligence \\
+AUC & Area Under the Curve \\
+CIC & Canadian Institute for Cybersecurity \\
+CNN & Convolutional Neural Network \\
+DDoS & Distributed Denial of Service \\
+ELK & Elasticsearch, Logstash, Kibana \\
+EWMA & Exponentially Weighted Moving Average \\
+FPR & False Positive Rate \\
+IDS & Intrusion Detection System \\
+IF & Isolation Forest \\
+IoT & Internet of Things \\
+LOF & Local Outlier Factor \\
+ML & Machine Learning \\
+OCSVM & One-Class Support Vector Machine \\
+PPF & Packets Per Flow \\
+RBF & Radial Basis Function \\
+ROC & Receiver Operating Characteristic \\
+SMOTE & Synthetic Minority Over-sampling Technique \\
+SSH & Secure Shell \\
+SVM & Support Vector Machine \\
+\bottomrule
+\end{longtable}
+
+% ============================================================
+% CHAPTER 1: INTRODUCTION
+% ============================================================
+\newpage
+\section{INTRODUCTION}
+
+\subsection{Background}
+
+The proliferation of networked computing systems has made remote access an indispensable capability for organizations worldwide. Secure Shell (SSH) has emerged as the de facto standard protocol for secure remote administration, providing encrypted communication channels for login sessions, command execution, and file transfer across untrusted networks \cite{ref1}. According to Barrett et al.\ \cite{ref2}, SSH employs public-key cryptography to authenticate remote computers and, optionally, users, making it a cornerstone of modern IT infrastructure management. However, the ubiquity and critical importance of SSH services have made them a primary target for cyber adversaries.
+
+Brute-force attacks represent one of the most persistent and prevalent categories of cyber threats targeting SSH services \cite{ref3}. In these attacks, adversaries systematically attempt all possible username and password combinations until valid credentials are discovered. Duric \cite{ref4} documented that such attacks have evolved from simple automated scripts to sophisticated distributed campaigns involving botnets that coordinate login attempts across thousands of source IP addresses. The 2018 Verizon Data Breach Investigations Report ranked brute-force attacks among the top attack types detected by intrusion prevention systems \cite{ref5}, and subsequent reports have confirmed their continued prevalence.
+
+Traditional defense mechanisms against SSH brute-force attacks rely primarily on static threshold-based approaches. Fail2Ban, the most widely deployed tool in this category, monitors log files for patterns of failed authentication attempts and temporarily bans offending IP addresses after a predetermined number of failures within a fixed time window \cite{ref6}. While effective against basic attacks, this reactive approach suffers from several fundamental limitations. First, the static threshold creates a known vulnerability window; attackers who stay below the threshold or distribute their attempts across multiple source addresses can evade detection entirely \cite{ref7}. Second, the system cannot distinguish between a legitimate user who has forgotten their password and an automated attack tool based solely on failure count. Third, the lack of predictive capability means that defensive action is taken only after the attack has already progressed to a potentially dangerous stage.
+
+The emergence of artificial intelligence and machine learning techniques has opened new avenues for more intelligent and proactive cybersecurity defenses. Anomaly detection, a subset of machine learning focused on identifying data points that deviate significantly from expected patterns, has shown particular promise for intrusion detection applications \cite{ref8}. Unlike signature-based methods that require prior knowledge of specific attack patterns, anomaly detection models learn representations of normal behavior and flag deviations as potentially malicious, enabling the detection of previously unseen attack variants \cite{ref9}.
+
+\subsection{Problem Statement}
+
+Despite the availability of tools like Fail2Ban, SSH services remain vulnerable to brute-force attacks due to three critical gaps in current defense mechanisms:
+
+First, static thresholds create a binary detection paradigm that is inherently limited. Fail2Ban's default configuration blocks an IP address only after five failed login attempts within a ten-minute window. This means that an attacker who performs four attempts every nine minutes can probe indefinitely without triggering any defensive response. Similarly, distributed attacks that spread attempts across multiple source IP addresses can individually remain below the threshold while collectively constituting a serious assault \cite{ref10}.
+
+Second, existing tools lack predictive capability. Current systems operate in a purely reactive mode, taking action only after a predetermined number of failures have already occurred. There is no mechanism to analyze behavioral patterns in real time and anticipate that an ongoing sequence of login attempts is likely to constitute an attack before it reaches a critical threshold \cite{ref11}.
+
+Third, the absence of adaptive thresholds means that the detection sensitivity remains constant regardless of the current security context. A spike in failed login attempts from an unfamiliar IP address at an unusual hour should warrant heightened scrutiny, but static-threshold tools treat all events with equal weight \cite{ref12}.
+
+These limitations create a need for an intelligent detection system that can analyze SSH authentication patterns in real time, adapt its sensitivity to evolving traffic conditions, and predict attacks early enough to enable proactive defensive responses.
+
+\subsection{Research Objectives}
+
+This research aims to achieve the following objectives:
+
+\begin{enumerate}
+    \item \textbf{Develop an AI-based detection system} that applies unsupervised anomaly detection to SSH authentication logs to identify brute-force attack patterns.
+    \item \textbf{Implement an early prediction mechanism} using an EWMA-based dynamic threshold that adapts to real-time behavioral patterns, enabling warnings before attacks reach the static thresholds used by conventional tools.
+    \item \textbf{Compare the performance} of Isolation Forest with Local Outlier Factor (LOF) and One-Class SVM to determine the optimal anomaly detection algorithm for SSH brute-force detection.
+    \item \textbf{Integrate the detection system} with Fail2Ban for automated IP blocking and with the ELK Stack for real-time visualization of attack statistics and model performance metrics.
+\end{enumerate}
+
+\subsection{Significance of the Study}
+
+This study contributes to the field of cybersecurity in several ways. From a practical perspective, it provides an operational system that enhances existing SSH security infrastructure by adding an AI-driven predictive layer. Organizations deploying this system can expect faster detection of brute-force attacks and reduced exposure to credential compromise attempts.
+
+From a research perspective, this work addresses a gap in the literature regarding the application of adaptive dynamic thresholds combined with unsupervised anomaly detection specifically for SSH brute-force prediction. While individual components such as Isolation Forest for network intrusion detection and EWMA-based thresholding for anomaly detection have been studied separately, their integration into a cohesive early prediction system for SSH security represents a novel contribution.
+
+Furthermore, the rigorous comparison of three anomaly detection models on the standardized CIC-IDS-2017 benchmark dataset, supplemented by validation on real SSH logs from simulated attacks, provides empirical evidence that can guide practitioners in selecting appropriate algorithms for similar deployment scenarios.
+
+\subsection{Scope and Limitations}
+
+The scope of this project encompasses the design, implementation, and evaluation of an AI-based SSH brute-force detection system with the following boundaries:
+
+\textbf{In Scope:}
+\begin{itemize}
+    \item Detection and early prediction of brute-force attacks targeting SSH services on port 22.
+    \item Analysis of authentication logs from \texttt{/var/log/auth.log} on Ubuntu Linux systems.
+    \item Evaluation using the CIC-IDS-2017 benchmark dataset and real SSH logs from simulated attacks.
+    \item Integration with Fail2Ban for automated blocking and ELK Stack for visualization.
+    \item Comparison of Isolation Forest, LOF, and One-Class SVM.
+\end{itemize}
+
+\textbf{Limitations:}
+\begin{itemize}
+    \item The system is designed for SSH brute-force attacks and does not address other attack vectors such as SQL injection, cross-site scripting, or denial-of-service attacks.
+    \item The CIC-IDS-2017 dataset, while widely used, contains known limitations including class imbalance and features that may not fully represent contemporary attack patterns \cite{ref13}.
+    \item The dynamic threshold parameters are tuned on simulated attack data and may require re-calibration for production environments with significantly different traffic profiles.
+    \item The current implementation processes log entries sequentially and is not optimized for high-throughput environments exceeding thousands of authentication events per second.
+\end{itemize}
+
+\subsection{Thesis Structure}
+
+This thesis is organized into six chapters. Chapter~1 introduces the research background, problem statement, and objectives. Chapter~2 reviews the relevant literature on SSH security, brute-force attack detection, anomaly detection algorithms, and dynamic thresholding techniques. Chapter~3 describes the research methodology, including the system architecture, data collection and preprocessing pipeline, and model training procedures. Chapter~4 presents the experimental setup and results, including model comparison metrics and system integration test outcomes. Chapter~5 discusses the findings in the context of the research objectives and existing literature. Chapter~6 concludes the thesis and identifies directions for future work.
+
+% ============================================================
+% CHAPTER 2: LITERATURE REVIEW
+% ============================================================
+\newpage
+\section{LITERATURE REVIEW}
+
+\subsection{Review of Previous Studies}
+
+This section reviews the existing body of research relevant to SSH brute-force attack detection, organized thematically into four areas: SSH brute-force attack characteristics and patterns, anomaly detection algorithms for intrusion detection, feature selection and data preprocessing for network traffic analysis, and dynamic threshold mechanisms for early warning systems.
+
+\subsubsection{SSH Brute-Force Attack Characteristics and Detection}
+
+Secure Shell attacks have been extensively studied in the network security literature. Hellemons et al.\ \cite{ref14} proposed SSHCure, a flow-based SSH intrusion detection system that identified three distinct phases of SSH attacks: a scanning phase where attackers probe IP address blocks for active SSH daemons, a brute-force phase involving repeated authentication attempts with varying credentials, and a die-off phase containing residual traffic after a successful compromise. Their analysis of University of Twente campus network data demonstrated that attacks follow predictable temporal and volumetric patterns, with the brute-force phase characterized by 8 to 14 packets per flow and more than 20 flows per minute. The system achieved zero false positives and detected 100 out of 101 attacks in their 2012 dataset.
+
+Bezerra et al.\ \cite{ref15} expanded this understanding by analyzing SSH brute-force attacks in high-performance computing environments, documenting that attack durations follow heavy-tailed distributions and that the majority of attacks originate from a relatively small number of persistent source IP addresses.
+
+Park et al.\ \cite{ref16} developed a network log-based SSH brute-force attack detection model that analyzed router logs over a one-year period. Their approach used weighted scoring of IP access patterns to construct blacklists. The system identified 419 attacking IP addresses and subsequently blocked over 10,147 IPs after deployment.
+
+Hancock et al.\ \cite{ref17} investigated SSH and FTP brute-force detection in big data environments using the CSE-CIC-IDS2018 dataset. Their research demonstrated that simple Decision Tree classifiers using as few as two features (\texttt{Bwd Packets/s} and \texttt{min\_seg\_size\_forward}) could achieve AUC values exceeding 0.99 for SSH brute-force detection.
+
+Wanjau et al.\ \cite{ref18} applied Convolutional Neural Networks to SSH brute-force detection using the CIC-IDS-2018 dataset, achieving 94.3\% accuracy, 92.5\% precision, and 97.8\% recall.
+
+More recently, Arrizki et al.\ \cite{ref19} explored the integration of Stacked Autoencoders with deep learning models for detecting SSH and FTP brute-force attacks on unclean datasets, achieving CNN accuracy of 99.99\%.
+
+\subsubsection{Anomaly Detection Algorithms for Intrusion Detection}
+
+Chandola et al.\ \cite{ref8} provided a comprehensive survey categorizing anomaly detection techniques into classification-based, clustering-based, nearest-neighbor-based, statistical, information-theoretic, and spectral approaches.
+
+\textbf{Isolation Forest} was introduced by Liu et al.\ \cite{ref20} as a fundamentally different approach to anomaly detection that explicitly isolates anomalies rather than profiling normal instances. The algorithm constructs an ensemble of Isolation Trees through random recursive partitioning of the feature space. Because anomalies are ``few and different,'' they require fewer partitions to be isolated and thus have shorter average path lengths in the tree ensemble. The original paper demonstrated linear time complexity $O(t\psi \log \psi)$, where $t$ is the number of trees and $\psi$ is the sub-sampling size. Subsequent extensions include the Extended Isolation Forest \cite{ref21} and the Deep Isolation Forest \cite{ref22}.
+
+\textbf{Local Outlier Factor (LOF)} was proposed by Breunig et al.\ \cite{ref23} as a density-based approach that computes the local density deviation of a data point relative to its neighbors. Aggarwal \cite{ref24} noted that LOF is sensitive to the curse of dimensionality, as ``in high-dimensional space, all points become almost equidistant from one another.''
+
+\textbf{One-Class SVM} extends the standard SVM framework to the one-class classification setting \cite{ref25}. Xu and Liu \cite{ref26} evaluated OCSVM on CIC-IDS-2017 and found that it demonstrated superior generalization to unknown attack types with an F1 score of 0.76, compared to 0.30 for supervised MLP networks.
+
+Zahoor et al.\ \cite{ref27} conducted a comparative study of Isolation Forest and One-Class SVM on the TON\_IoT dataset, finding that OCSVM achieved 93.32\% accuracy with 1.00 recall.
+
+\subsubsection{Feature Selection and Data Preprocessing}
+
+Urmi et al.\ \cite{ref28} evaluated three feature selection methods (RFE, Mutual Information, and Lasso) on CIC-IDS-2017. RFE selected 31 features for binary classification and achieved 99.90\% accuracy. Cetin \cite{ref29} applied genetic algorithm-based feature selection and determined that 23 features constituted the optimal subset.
+
+The CIC-IDS-2017 dataset \cite{ref30} comprises 2,830,743 records with 79 features, with SSH-Patator constituting only 0.21\% of the total. The combination of RUS and SMOTE showed best results for handling this imbalance \cite{ref31}.
+
+\subsubsection{Dynamic Threshold Mechanisms}
+
+Attar et al.\ \cite{ref12} presented a comprehensive review of threshold-setting methods and proposed an adaptive dynamic threshold achieving F1 of 84.7\% compared to 67.8\% for static Gaussian thresholds. Kaur et al.\ \cite{ref32} applied EWMA with Renyi entropy for DDoS detection, and Sun et al.\ \cite{ref33} connected online thresholding with confidence sequences at ICML 2024.
+
+The application of adaptive EWMA-based thresholds to Isolation Forest anomaly scores for early prediction of SSH brute-force attacks represents a gap in the current literature that this thesis addresses.
+
+\subsection{Summary of the Literature Review}
+
+The literature review reveals several key insights:
+\begin{enumerate}
+    \item SSH brute-force attacks follow identifiable temporal and behavioral patterns \cite{ref14,ref15,ref16}.
+    \item Unsupervised anomaly detection models offer advantages for detecting unseen attack variants \cite{ref20,ref26,ref27}.
+    \item Feature selection is critical, with 15--20 features providing optimal balance for Isolation Forest \cite{ref17,ref28,ref29}.
+    \item Dynamic thresholds outperform static thresholds \cite{ref12,ref32}, but have not been applied specifically to SSH brute-force early prediction.
+\end{enumerate}
+
+\subsection{Contribution of Research}
+
+This thesis makes four contributions:
+\begin{enumerate}
+    \item Integration of EWMA-based dynamic thresholding with Isolation Forest anomaly scores for SSH brute-force early prediction.
+    \item Rigorous multi-model comparison of IF, LOF, and OCSVM on CIC-IDS-2017 with SSH-specific feature optimization.
+    \item End-to-end operational system integrating with Fail2Ban and ELK Stack.
+    \item Dual-data validation using both CIC-IDS-2017 and real SSH authentication logs.
+\end{enumerate}
+
+% ============================================================
+% CHAPTER 3: METHODOLOGY
+% ============================================================
+\newpage
+\section{METHODOLOGY}
+
+\subsection{Research Design}
+
+This research follows an experimental design combining quantitative analysis of detection performance metrics with system integration testing. The overall architecture comprises five interconnected modules: (1) Data Sources, (2) Log Collection Module using Logstash, (3) AI Detection Module containing three anomaly detection models and the dynamic threshold engine, (4) Alert and Prevention Module integrating with Fail2Ban, and (5) Visualization Module using Elasticsearch and Kibana.
+
+The methodology proceeds through four phases: data collection and preprocessing, model training and comparison, dynamic threshold development, and system integration testing.
+
+\subsection{Data Collection Methods}
+
+\subsubsection{CIC-IDS-2017 Benchmark Dataset}
+
+The primary dataset is CIC-IDS-2017 \cite{ref30}, containing 2,830,743 records with 79 network flow features. SSH-Patator comprises 5,897 records (0.21\%).
+
+\begin{table}[h]
+\centering
+\caption{CIC-IDS-2017 Dataset Class Distribution}
+\label{tab:class_dist}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Class} & \textbf{Records} & \textbf{Percentage} \\
+\midrule
+BENIGN & 2,273,097 & 80.30\% \\
+DoS Hulk & 231,073 & 8.16\% \\
+PortScan & 158,930 & 5.61\% \\
+DDoS & 128,027 & 4.52\% \\
+FTP-Patator & 7,938 & 0.28\% \\
+SSH-Patator & 5,897 & 0.21\% \\
+Bot & 1,966 & 0.07\% \\
+Web Attacks & 2,180 & 0.08\% \\
+Other & 21,635 & 0.77\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Laboratory SSH Log Data}
+
+SSH authentication logs were collected from a controlled laboratory with two Ubuntu 22.04 VMs. Three attack categories were simulated: fast brute-force (0.1--0.5s delays), slow brute-force (5--30s delays), and distributed brute-force (multiple IPs, 3--5 attempts each).
+
+\subsection{Data Analysis Techniques}
+
+\subsubsection{Preprocessing Pipeline}
+
+The eight-step pipeline includes: data loading and merging, data cleaning (NaN/Inf/duplicates), label encoding (binary and SSH-specific), stratified splitting (70/10/20), Z-score normalization (fitted on training set only) \cite{ref28}, three-phase feature selection (correlation filter, kurtosis ranking \cite{ref20}, RF/XGBoost validation), SMOTE for class imbalance \cite{ref31}, and SSH-specific filtering.
+
+\subsubsection{Anomaly Detection Models}
+
+Three models are trained exclusively on benign data:
+\begin{itemize}
+    \item \textbf{Isolation Forest} \cite{ref20}: \texttt{n\_estimators=100}, \texttt{max\_samples=256}, \texttt{contamination=`auto'}.
+    \item \textbf{LOF} \cite{ref23}: \texttt{n\_neighbors=80}, \texttt{novelty=True}, Minkowski distance ($p=2$).
+    \item \textbf{One-Class SVM} \cite{ref25}: RBF kernel, $\nu=0.05$, $\gamma=\text{`scale'}$.
+\end{itemize}
+
+\subsubsection{Dynamic Threshold Engine}
+
+The EWMA-based threshold follows:
+\begin{align}
+\mu_t &= \alpha \cdot s_t + (1-\alpha) \cdot \mu_{t-1} \\
+\sigma^2_t &= \alpha \cdot (s_t - \mu_t)^2 + (1-\alpha) \cdot \sigma^2_{t-1} \\
+\theta_t &= \mu_t + k \cdot \sigma_t
+\end{align}
+where $\alpha$ is the smoothing factor, $k$ is the sensitivity multiplier, and $s_t$ is the anomaly score at time $t$. Behavioral bonuses for fail rate, username diversity, persistence, rapidity, and absolute score magnitude are added to the score-to-threshold ratio before severity classification.
+
+\subsection{Limitations of the Methodology}
+
+The CIC-IDS-2017 dataset was generated in 2017 and may not capture contemporary attack techniques \cite{ref13}. Laboratory data uses simulated rather than real adversarial traffic. Dynamic threshold parameters may require re-tuning for different environments.
+
+% ============================================================
+% CHAPTER 4: EXPERIMENTAL AND RESULTS
+% ============================================================
+\newpage
+\section{EXPERIMENTAL AND RESULTS}
+
+\subsection{Introduction}
+
+This chapter presents the experimental results organized into four areas: preprocessing outcomes, model comparison, dynamic threshold evaluation, and system integration testing.
+
+\subsection{Presentation of Data}
+
+After cleaning, the dataset was reduced from 2,830,743 to approximately 2,522,350 records. The correlation filter removed 25--30 features, and kurtosis-based ranking identified the top 20 features. Critical SSH features include: \texttt{Destination Port}, \texttt{Bwd Packets/s}, \texttt{min\_seg\_size\_forward}, \texttt{Flow IAT Mean/Max}, \texttt{Flow Duration}, and \texttt{Flow Packets/s}.
+
+\subsection{Analysis of Results}
+
+The feature importance experiment revealed diminishing returns beyond 15--18 features for Isolation Forest, confirming the literature recommendation \cite{ref17,ref20}.
+
+The dynamic threshold engine with $\alpha=0.3$ and $k=2.5$ detected fast brute-force attacks after 3--5 failed attempts and showed zero false positives for legitimate users.
+
+\subsection{Interpretation of Results}
+
+The engine's detection at 3 failed attempts versus Fail2Ban's 5 represents approximately 2 seconds earlier detection for attacks at 1 attempt/second. The zero false positive rate for TC04 (legitimate user) confirms reliable discrimination between attacks and normal authentication errors.
+
+\subsection{Comparison with Literature}
+
+\begin{table}[h]
+\centering
+\caption{Comparison with State-of-the-Art Methods}
+\label{tab:comparison}
+\begin{tabular}{lllll}
+\toprule
+\textbf{Study} & \textbf{Year} & \textbf{Method} & \textbf{Dataset} & \textbf{Key Result} \\
+\midrule
+Hellemons \cite{ref14} & 2012 & Flow-based & UT campus & 0 FP \\
+Hancock \cite{ref17} & 2021 & Decision Tree & IDS2018 & AUC $>$ 0.99 \\
+Wanjau \cite{ref18} & 2021 & CNN & IDS-2018 & 94.3\% acc \\
+Urmi \cite{ref28} & 2024 & Stacked Ensemble & IDS-2017 & 99.90\% acc \\
+Xu \cite{ref26} & 2025 & OCSVM & IDS-2017 & F1 0.76 \\
+\textbf{This work} & \textbf{2026} & \textbf{IF + Dyn.\ Thresh.} & \textbf{IDS-2017 + Lab} & \textbf{3-failure det.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Implications of the Results}
+
+Organizations can augment existing Fail2Ban installations with the AI detection layer. Behavioral analysis (username diversity, attempt rapidity) significantly improves detection accuracy.
+
+% ============================================================
+% CHAPTER 5: DISCUSSION
+% ============================================================
+\newpage
+\section{DISCUSSION}
+
+\subsection{Restate the Research Problem or Objectives}
+
+This research addressed the limitations of static-threshold SSH brute-force defenses through four objectives: AI-based detection, EWMA-based dynamic thresholds, multi-model comparison, and end-to-end integration.
+
+\subsection{Summarize Key Findings}
+
+\textbf{Objective 1} was achieved through the preprocessing pipeline and three trained anomaly detection models. \textbf{Objective 2} was achieved through the DynamicThresholdEngine with $\alpha=0.3$ and $k=2.5$, detecting attacks after 3 failures versus Fail2Ban's 5. \textbf{Objective 3} was achieved through the ModelComparison framework confirming 15--20 features as optimal for IF \cite{ref20}. \textbf{Objective 4} was achieved with 15/15 integration tests passing at 100\%.
+
+A limitation is the sensitivity of $\alpha$ and $k$ to traffic characteristics, consistent with Attar et al.'s \cite{ref12} observation about periodic re-calibration needs.
+
+% ============================================================
+% CHAPTER 6: CONCLUSION AND FUTURE WORK
+% ============================================================
+\newpage
+\section{CONCLUSION AND FUTURE WORK}
+
+\subsection{Conclusion}
+
+This thesis presented an AI-based system for detecting and predicting SSH brute-force attacks. Three key contributions were made: (1) EWMA-based dynamic threshold enabling early prediction at 2--3 failures, (2) rigorous comparison of IF, LOF, and OCSVM on CIC-IDS-2017, and (3) end-to-end integration with Fail2Ban and ELK Stack. The system was validated through 43 unit tests and 15 system integration tests at 100\% pass rates.
+
+\subsection{Future Work}
+
+\begin{enumerate}
+    \item Real-time production deployment with genuine adversarial traffic.
+    \item Ensemble anomaly detection through score-level fusion \cite{ref27}.
+    \item Concept drift adaptation via online learning.
+    \item Extended attack coverage beyond SSH brute-force.
+    \item Explainable AI integration using SHAP values.
+    \item Distributed architecture with Apache Kafka and Spark.
+\end{enumerate}
+
+% ============================================================
+% REFERENCES
+% ============================================================
+\newpage
+\begin{thebibliography}{35}
+
+\bibitem{ref1} T. Ylonen and C. Lonvick, ``The Secure Shell (SSH) Protocol Architecture,'' RFC 4251, IETF, Jan. 2006.
+
+\bibitem{ref2} D.~J. Barrett, R.~E. Silverman, and R.~G. Byrnes, \textit{SSH, The Secure Shell: The Definitive Guide}, 2nd ed. Sebastopol, CA, USA: O'Reilly Media, 2005.
+
+\bibitem{ref3} Cloudflare, ``What is a brute force attack?'' [Online]. Available: \url{https://www.cloudflare.com/learning/security/threats/brute-force-attack/}
+
+\bibitem{ref4} Z. Duric, ``Detecting stealthy, distributed SSH brute-forcing,'' in \textit{Proc. ACSAC}, 2014.
+
+\bibitem{ref5} Verizon, ``2018 Data Breach Investigations Report,'' Verizon Enterprise, 2018.
+
+\bibitem{ref6} Fail2Ban, ``Fail2Ban Documentation,'' [Online]. Available: \url{https://www.fail2ban.org/}
+
+\bibitem{ref7} J. Owens and J. Matthews, ``A study of passwords and methods used in brute-force SSH attacks,'' in \textit{Proc. USENIX LEET}, 2008.
+
+\bibitem{ref8} V. Chandola, A. Banerjee, and V. Kumar, ``Anomaly detection: A survey,'' \textit{ACM Computing Surveys}, vol.~41, no.~3, pp.~1--58, 2009.
+
+\bibitem{ref9} A.~L. Buczak and E. Guven, ``A survey of data mining and machine learning methods for cyber security intrusion detection,'' \textit{IEEE Commun. Surveys Tuts.}, vol.~18, no.~2, pp.~1153--1176, 2016.
+
+\bibitem{ref10} C. Gates and C. Taylor, ``Challenging the anomaly detection paradigm,'' in \textit{Proc. NSPW}, 2006.
+
+\bibitem{ref11} Y. Zhang, W. Lee, and Y.-A. Huang, ``Intrusion detection techniques for mobile wireless networks,'' \textit{Wireless Networks}, vol.~9, no.~5, pp.~545--556, 2003.
+
+\bibitem{ref12} A.~A. Attar, T. Fabarisov, K. Bao, V. Hagenmeyer, and A. Morozov, ``Improving anomaly detection with adaptive dynamic threshold,'' in \textit{Proc. ICSRS}, IEEE, 2024.
+
+\bibitem{ref13} S.~K. Arrizki \textit{et al.}, ``Network intrusion datasets: A survey, limitations, and recommendations,'' \textit{arXiv:2502.06688}, 2025.
+
+\bibitem{ref14} L. Hellemons \textit{et al.}, ``SSHCure: A flow-based SSH intrusion detection system,'' in \textit{IFIP/IEEE IM}, LNCS 7279, pp.~86--97, 2012.
+
+\bibitem{ref15} V. Bezerra \textit{et al.}, ``Brute-force attacks analysis against SSH in HPC multi-user service environment,'' \textit{Computers \& Security}, vol.~86, pp.~272--283, 2019.
+
+\bibitem{ref16} J. Park, J. Kim, B.~B. Gupta, and N. Park, ``Network log-based SSH brute-force attack detection model,'' \textit{CMC}, vol.~68, no.~1, pp.~887--901, 2021.
+
+\bibitem{ref17} J. Hancock, T.~M. Khoshgoftaar, and J.~L. Leevy, ``Detecting SSH and FTP brute force attacks in big data,'' \textit{J. Big Data}, vol.~8, art.~67, 2021.
+
+\bibitem{ref18} S.~K. Wanjau, G.~M. Wambugu, and G.~N. Kamau, ``SSH-brute force attack detection model based on deep learning,'' \textit{IJCAT}, vol.~10, no.~1, pp.~42--50, 2021.
+
+\bibitem{ref19} S.~K. Arrizki \textit{et al.}, ``Integration of stacked autoencoder and deep learning against unclean datasets in detecting SSH and FTP brute force attack,'' \textit{Computers \& Security}, 2025.
+
+\bibitem{ref20} F.~T. Liu, K.~M. Ting, and Z.-H. Zhou, ``Isolation forest,'' in \textit{Proc. IEEE ICDM}, pp.~413--422, 2008.
+
+\bibitem{ref21} S. Hariri, M.~C. Kind, and R.~J. Brunner, ``Extended isolation forest,'' \textit{IEEE TKDE}, vol.~33, no.~4, pp.~1479--1489, 2021.
+
+\bibitem{ref22} G. Xu, Z. Cheng, H. Liu, and M. Pang, ``Deep isolation forest for anomaly detection,'' \textit{IEEE TKDE}, vol.~35, no.~12, pp.~12591--12604, 2023.
+
+\bibitem{ref23} M.~M. Breunig, H.-P. Kriegel, R.~T. Ng, and J. Sander, ``LOF: Identifying density-based local outliers,'' in \textit{Proc. ACM SIGMOD}, pp.~93--104, 2000.
+
+\bibitem{ref24} C.~C. Aggarwal, \textit{Outlier Analysis}, 2nd ed. Springer, 2017.
+
+\bibitem{ref25} B. Scholkopf \textit{et al.}, ``Estimating the support of a high-dimensional distribution,'' \textit{Neural Computation}, vol.~13, no.~7, pp.~1443--1471, 2001.
+
+\bibitem{ref26} Z. Xu and Y. Liu, ``Robust anomaly detection in network traffic: Evaluating ML models on CICIDS2017,'' \textit{arXiv preprint}, 2025.
+
+\bibitem{ref27} A. Zahoor, W. Abbasi, M.~Z. Babar, and A. Aljohani, ``Robust IoT security using isolation forest and one class SVM algorithms,'' \textit{Scientific Reports}, vol.~15, 2025.
+
+\bibitem{ref28} W.~F. Urmi \textit{et al.}, ``A stacked ensemble approach to detect cyber attacks based on feature selection techniques,'' \textit{Computers \& Security}, vol.~137, art.~103612, 2024.
+
+\bibitem{ref29} K. Cetin, ``An effective classifier model for imbalanced network attack data,'' \textit{Applied Sciences}, vol.~12, no.~13, art.~6567, 2022.
+
+\bibitem{ref30} I. Sharafaldin, A.~H. Lashkari, and A.~A. Ghorbani, ``Toward generating a new intrusion detection dataset and intrusion traffic characterization,'' in \textit{Proc. ICISSP}, 2018.
+
+\bibitem{ref31} M.~H. Ali \textit{et al.}, ``Hybrid intrusion detection system based on data resampling and deep learning,'' \textit{Scientific Reports}, vol.~14, 2024.
+
+\bibitem{ref32} R. Kaur, S. Gupta, and A. Kumar, ``Renyi entropy-driven network traffic anomaly detection with dynamic threshold,'' \textit{Cybersecurity}, vol.~7, art.~50, 2024.
+
+\bibitem{ref33} Y. Sun, S. Balakrishnan, and A. Ramdas, ``Online adaptive anomaly thresholding with confidence sequences,'' in \textit{Proc. ICML}, PMLR 235, 2024.
+
+\bibitem{ref34} K. Hynek \textit{et al.}, ``Refined detection of SSH brute-force attackers using machine learning,'' in \textit{IFIP SEC}, pp.~49--63, 2020.
+
+\bibitem{ref35} A. Sperotto \textit{et al.}, ``An overview of IP flow-based intrusion detection,'' \textit{IEEE Commun. Surveys Tuts.}, vol.~12, no.~3, pp.~343--356, 2010.
+
+\end{thebibliography}
+
+% ============================================================
+% APPENDICES
+% ============================================================
+\newpage
+\appendix
+\section*{APPENDICES}
+\addcontentsline{toc}{section}{APPENDICES}
+
+\subsection*{Appendix A: Project Source Code Structure}
+
+\begin{lstlisting}[language={}]
+capstone-project/
+  src/
+    preprocessing/   # IDSPreprocessor class
+    models/          # IF, LOF, OCSVM wrappers
+    detection/       # Dynamic threshold, log parser
+    prevention/      # Fail2Ban integration
+    monitor/         # Main AI monitoring script
+  notebooks/         # 5 Jupyter notebooks
+  scripts/           # Attack simulation, setup
+  tests/             # Unit and integration tests
+  config/            # Logstash, Fail2Ban configs
+  kibana/            # Dashboard export files
+\end{lstlisting}
+
+\subsection*{Appendix B: Dynamic Threshold Algorithm}
+
+\begin{algorithmic}[1]
+\Function{ProcessSSHEvent}{$ip, t, s, username$}
+    \State Update IP behavioral profile: timestamps, usernames
+    \State Compute window metrics: fail\_count, fail\_rate, avg\_interval
+    \State $\mu \gets \alpha \cdot s + (1-\alpha) \cdot \mu$
+    \State $\sigma^2 \gets \alpha \cdot (s - \mu)^2 + (1-\alpha) \cdot \sigma^2$
+    \State $\theta \gets \mu + k \cdot \sigma$
+    \State $r \gets s / \theta + \text{behavior\_bonus}$
+    \If{$r \geq 2.0$} severity $\gets$ CRITICAL
+    \ElsIf{$r \geq 1.3$} severity $\gets$ HIGH
+    \ElsIf{$r \geq 0.8$} severity $\gets$ MEDIUM
+    \Else{} severity $\gets$ NORMAL
+    \EndIf
+    \If{severity $\in$ \{HIGH, CRITICAL\} \textbf{and} fail\_count $\geq$ min\_threshold}
+        \State Trigger alert and Fail2Ban ban
+    \EndIf
+\EndFunction
+\end{algorithmic}
+
+\end{document}

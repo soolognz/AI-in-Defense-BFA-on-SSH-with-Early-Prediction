@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Data files (too large for git)
+*.csv
+*.h5
+*.pkl
+*.joblib
+
+# Logs
+*.log
+
+# Environment
+.env
+credentials.json
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Generated figures (can be regenerated)
+# docs/figures/*.png
+
+# Large binary files
+*.zip
+*.tar.gz
+*.rar

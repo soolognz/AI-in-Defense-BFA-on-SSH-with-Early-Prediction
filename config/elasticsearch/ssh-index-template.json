@@ -1,0 +1,51 @@
+{
+  "index_patterns": ["ssh-logs-*"],
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0,
+      "index.lifecycle.name": "ssh-logs-policy"
+    },
+    "mappings": {
+      "properties": {
+        "@timestamp": { "type": "date" },
+        "hostname": { "type": "keyword" },
+        "pid": { "type": "integer" },
+        "username": { "type": "keyword" },
+        "src_ip": { "type": "ip" },
+        "src_port": { "type": "integer" },
+        "login_status": { "type": "keyword" },
+        "event_type": { "type": "keyword" },
+        "geoip": {
+          "properties": {
+            "city_name": { "type": "keyword" },
+            "country_name": { "type": "keyword" },
+            "country_code2": { "type": "keyword" },
+            "location": { "type": "geo_point" },
+            "region_name": { "type": "keyword" }
+          }
+        },
+        "ai_detection": {
+          "properties": {
+            "anomaly_score": { "type": "float" },
+            "is_anomaly": { "type": "boolean" },
+            "model_used": { "type": "keyword" },
+            "severity": { "type": "keyword" },
+            "dynamic_threshold": { "type": "float" },
+            "detection_time_ms": { "type": "float" },
+            "predicted_attack": { "type": "boolean" }
+          }
+        },
+        "ip_behavior": {
+          "properties": {
+            "fail_count_window": { "type": "integer" },
+            "fail_rate": { "type": "float" },
+            "avg_interval": { "type": "float" },
+            "unique_users_tried": { "type": "integer" }
+          }
+        },
+        "action_taken": { "type": "keyword" }
+      }
+    }
+  }
+}
